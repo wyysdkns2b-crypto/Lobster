@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thinking of You, My Lobster 🦞❤️</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0f9ff;
+      overflow: hidden;
+    }
+    #heart-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #content-card {
+      position: relative;
+      z-index: 10;
+    }
+    @keyframes pulse-shadow {
+      from {
+        box-shadow: 0 10px 25px -3px rgba(239, 68, 68, 0.3), 0 4px 6px -2px rgba(239, 68, 68, 0.1);
+      }
+      to {
+        box-shadow: 0 15px 35px -5px rgba(239, 68, 68, 0.5), 0 6px 10px -3px rgba(239, 68, 68, 0.25);
+      }
+    }
+    .card-animation {
+      animation: pulse-shadow 3s infinite alternate;
+    }
+    .button-pulse:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+    }
+    .animate-bounce-slow {
+      animation: bounce 3s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(-5%);
+        animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+      }
+      50% {
+        transform: translateY(0);
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="heart-canvas"></canvas>
+
+  <div id="content-card" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-8 shadow-xl border-t-8 border-red-500 text-center card-animation transition duration-500 ease-in-out transform">
+      <div class="flex justify-center items-center space-x-4 mb-4">
+        <span class="text-5xl text-red-500">💖</span>
+        <span class="text-6xl animate-bounce-slow">🦞</span>
+        <span class="text-5xl text-red-500">💋</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-red-600 mb-4 tracking-tight">
+        For My Precious Lobster, Nadine
+      </h1>
+
+      <p class="text-xl text-gray-700 leading-relaxed mb-6 font-medium">
+        I know being long-distance when you feel rough is terrible, but know that my thoughts, love, and comfort are right there with you.
+      </p>
+
+      <button id="surprise-button" onclick="handleSurpriseClick()"
+        class="button-pulse w-full py-3 px-6 bg-red-500 text-white font-bold rounded-full text-lg uppercase tracking-wider shadow-lg hover:bg-red-600 transition duration-300 ease-in-out transform mb-6 cursor-pointer">
+        Tap Your Claws for Comfort!
+      </button>
+
+      <div id="surprise-content" class="hidden transition duration-500 mt-6 pt-4 border-t border-sky-100 text-left">
+        <h2 class="text-2xl font-bold text-sky-700 mb-3">Tips & Tricks for My Love:</h2>
+        <ul class="space-y-3 text-gray-800 mb-6">
+          <li><span class="text-red-500">🔥</span> <strong>Heat Therapy:</strong> Use a hot water bottle on your tummy or back.</li>
+          <li><span class="text-red-500">💧</span> <strong>Hydrate:</strong> Drink warm tea or water, skip the sugary stuff.</li>
+          <li><span class="text-red-500">💊</span> <strong>Relief:</strong> Take pain meds if you need them — comfort first!</li>
+          <li><span class="text-red-500">🧘‍♀️</span> <strong>Move Gently:</strong> Try stretching or a short walk.</li>
+          <li><span class="text-red-500">🌸</span> <strong>Scent Boost:</strong> Lavender or candles can lift your mood.</li>
+          <li><span class="text-red-500">📺</span> <strong>Comfort Show:</strong> Lilo & Stitch time — Ohana forever 🩵</li>
+          <li><span class="text-red-500">🧸</span> <strong>Cozy Up:</strong> Blankets, low light, and your favorite show.</li>
+        </ul>
+
+        <div class="p-4 rounded-xl bg-sky-50 border border-sky-200">
+          <h3 class="text-xl font-bold text-sky-800 mb-2">A Note About Our Future:</h3>
+          <p class="text-base text-gray-800">
+            I know it’s tough being apart, but I’m studying and working hard every day for our future together. Every bit of effort is for you — soon, the miles won’t matter.
+          </p>
+        </div>
+
+        <p class="text-base text-sky-600 mt-4 italic font-medium">
+          Please take care of yourself, my beautiful Lobster. I'm here for you, always.
+        </p>
+      </div>
+
+      <p class="text-2xl font-black text-red-500 mt-6 pt-4 border-t border-sky-100">I love you more than words, my Lobster.</p>
+      <p class="text-lg font-semibold text-sky-700 mt-2">— Yours always.</p>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('heart-canvas');
+    const ctx = canvas.getContext('2d');
+    const surpriseContent = document.getElementById('surprise-content');
+    const surpriseButton = document.getElementById('surprise-button');
+    let hearts = [];
+    let animationFrameId;
+
+    const synth = new Tone.Synth({
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.1, decay: 0.5, sustain: 0.05, release: 1 }
+    }).toDestination();
+
+    function playChime() {
+      if (Tone.context.state !== 'running') Tone.start();
+      synth.triggerAttackRelease('C4', '1n');
+    }
+
+    const HEART_COLOR = 'rgba(239, 68, 68, 0.7)';
+    const HEART_COUNT_MAX = 50;
+    const HEART_SIZE_MIN = 8;
+    const HEART_SIZE_MAX = 20;
+    let heartSpeedMultiplier = 1;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Heart {
+      constructor(isBurst = false) { this.reset(isBurst); }
+      reset(isBurst = false) {
+        this.x = Math.random() * canvas.width;
+        this.y = isBurst ? canvas.height / 2 : canvas.height + HEART_SIZE_MAX;
+        const baseSpeed = isBurst ? 1.5 : 0.8;
+        this.vy = -(Math.random() * baseSpeed + 0.3) * heartSpeedMultiplier;
+        this.vx = (Math.random() - 0.5) * 0.5 * heartSpeedMultiplier;
+        this.size = Math.random() * (HEART_SIZE_MAX - HEART_SIZE_MIN) + HEART_SIZE_MIN;
+        this.opacity = 1;
+        this.maxLife = isBurst ? 80 : canvas.height / Math.abs(this.vy);
+        this.life = 0;
+      }
+      update() {
+        this.x += this.vx; this.y += this.vy; this.life++;
+        this.opacity = Math.max(0, 1 - this.life / this.maxLife);
+        if (this.y < -this.size || this.opacity <= 0)
+          this.maxLife > 100 ? this.reset() : (this.life = this.maxLife + 1);
+      }
+      draw() {
+        ctx.save();
+        ctx.fillStyle = HEART_COLOR.replace('0.7', this.opacity.toFixed(2));
+        ctx.shadowBlur = 5;
+        ctx.shadowColor = 'rgba(239, 68, 68, 1)';
+        const s = this.size;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.bezierCurveTo(this.x + s * 0.5, this.y - s, this.x + s, this.y - s * 0.5, this.x, this.y + s * 0.5);
+        ctx.bezierCurveTo(this.x - s, this.y - s * 0.5, this.x - s * 0.5, this.y - s, this.x, this.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function initHearts() { for (let i = 0; i < HEART_COUNT_MAX; i++) hearts.push(new Heart()); }
+    function triggerHeartBurst() {
+      for (let i = 0; i < 30; i++) hearts.push(new Heart(true));
+      heartSpeedMultiplier = 2;
+      setTimeout(() => (heartSpeedMultiplier = 1), 1000);
+    }
+    function handleSurpriseClick() {
+      if (surpriseContent.classList.contains('hidden')) {
+        surpriseContent.classList.remove('hidden');
+        surpriseButton.textContent = "See? I'm thinking of you! ❤️";
+        surpriseButton.classList.replace('bg-red-500', 'bg-sky-500');
+        surpriseButton.classList.replace('hover:bg-red-600', 'hover:bg-sky-600');
+        playChime();
+        triggerHeartBurst();
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hearts.forEach((h) => { h.update(); h.draw(); });
+      hearts = hearts.filter((h) => h.life <= h.maxLife);
+      animationFrameId = requestAnimationFrame(animate);
+    }
+
+    window.onload = () => { initHearts(); animate(); };
+    window.onbeforeunload = () => cancelAnimationFrame(animationFrameId);
+  </script>
+</body>
+</html>
